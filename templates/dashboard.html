@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block nav_dash %}active{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:40px; padding-bottom:80px">
+
+  <!-- Page Header -->
+  <div class="flex-between mb-32 fade-in">
+    <div>
+      <div class="text-xs text-muted font-bold mb-8" style="letter-spacing:1px">WELCOME BACK</div>
+      <h1 class="font-head" style="font-size:32px; font-weight:800">{{ user.name }}'s Dashboard</h1>
+      <p class="text-muted text-sm mt-4">May 2026 · Updated just now</p>
+    </div>
+    <div class="flex gap-12">
+      <span class="badge badge-success">● Live Data</span>
+      <a href="/loan" class="btn btn-primary btn-sm">Check Loan →</a>
+    </div>
+  </div>
+
+  <!-- ─── STAT CARDS ──────────────────────────────────────────────────────── -->
+  <div class="grid-4 mb-24">
+    {% for icon, label, val, color, change, cbadge in [
+      ("💰", "Monthly Income",    "₹" ~ "{:,}".format(user.monthly_income),    "var(--accent)",   "+8.2%", "success"),
+      ("📊", "Monthly Expenses",  "₹" ~ "{:,}".format(user.monthly_expenses),  "var(--warning)",  "-3.1%", "danger"),
+      ("🏦", "Savings This Month","₹" ~ "{:,}".format(user.monthly_savings),   "var(--primary)",  "+12.4%","success"),
+      ("⭐", "Credit Score",       user.credit_score ~ "",                       "#A855F7",         "+5 pts","success"),
+    ] %}
+    <div class="card stat-card fade-in fade-in-{{ loop.index }}">
+      <div class="flex-between mb-12">
+        <span class="stat-icon">{{ icon }}</span>
+        <span class="badge badge-{{ cbadge }}">{{ change }}</span>
+      </div>
+      <div class="stat-val" style="color:{{ color }}">{{ val }}</div>
+      <div class="stat-lbl">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="grid-4 mb-24">
+    {% for icon, label, val, color, change, cbadge in [
+      ("✅", "Loan Eligibility",   user.loan_eligibility_pct ~ "%",            "var(--accent)",   "Excellent", "success"),
+      ("📈", "Investment Score",   user.investment_score ~ "/100",              "var(--primary)",  "Good",      "primary"),
+      ("🛡️", "Risk Level",          user.risk_level,                             "var(--warning)",  "Medium",    "warning"),
+      ("💼", "Portfolio Value",    "₹" ~ "{:,}".format(user.total_investments),"var(--primary)",  "+18.7% YTD","success"),
+    ] %}
+    <div class="card stat-card fade-in fade-in-{{ loop.index }}">
+      <div class="flex-between mb-12">
+        <span class="stat-icon">{{ icon }}</span>
+        <span class="badge badge-{{ cbadge }}">{{ change }}</span>
+      </div>
+      <div class="stat-val" style="color:{{ color }}">{{ val }}</div>
+      <div class="stat-lbl">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ─── CHARTS ROW ──────────────────────────────────────────────────────── -->
+  <div class="grid-2 mb-24" style="grid-template-columns: 2fr 1fr">
+
+    <!-- Income vs Expenses Chart -->
+    <div class="card card-p fade-in fade-in-1">
+      <div class="flex-between mb-24">
+        <div>
+          <div class="font-head font-bold">Income · Expenses · Savings</div>
+          <div class="text-xs text-muted mt-4">6-month overview</div>
+        </div>
+        <div class="flex gap-12 text-xs text-muted">
+          <span style="color:var(--accent)">● Income</span>
+          <span style="color:var(--danger)">● Expenses</span>
+          <span style="color:var(--primary)">● Savings</span>
+        </div>
+      </div>
+      <div class="chart-wrap" style="height:240px">
+        <canvas id="monthlyChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Portfolio Pie -->
+    <div class="card card-p fade-in fade-in-2">
+      <div class="font-head font-bold mb-4">Portfolio Allocation</div>
+      <div class="text-xs text-muted mb-20">₹{{ "{:,}".format(user.total_investments) }} total</div>
+      <div class="chart-wrap" style="height:180px">
+        <canvas id="portfolioChart"></canvas>
+      </div>
+      <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px">
+        {% for item in portfolio.allocation %}
+        <div class="flex-between">
+          <div class="flex-center gap-8">
+            <span style="width:10px;height:10px;border-radius:50%;background:{{ item.color }};display:inline-block"></span>
+            <span class="text-xs text-muted">{{ item.name }}</span>
+          </div>
+          <span class="text-xs font-bold">{{ item.value }}%</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── AI INSIGHTS + TRANSACTIONS ─────────────────────────────────────── -->
+  <div class="grid-2 mb-24" style="grid-template-columns:1fr 1fr">
+
+    <!-- Insights -->
+    <div class="card fade-in fade-in-3">
+      <div class="card-p" style="padding-bottom:12px">
+        <div class="flex-between">
+          <div class="font-head font-bold">🤖 AI Insights</div>
+          <a href="/insights" class="text-xs text-primary">View all →</a>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:2px">
+        {% for ins in insights %}
+        <div class="insight-card">
+          <span class="insight-icon">{{ ins.icon }}</span>
+          <div>
+            <div class="insight-title">{{ ins.title }}</div>
+            <div class="insight-text">{{ ins.text }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="card fade-in fade-in-4">
+      <div class="card-p" style="padding-bottom:12px">
+        <div class="flex-between">
+          <div class="font-head font-bold">Recent Transactions</div>
+          <span class="badge badge-primary">Last 10</span>
+        </div>
+      </div>
+      <div style="overflow:auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Category</th>
+              <th style="text-align:right">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in transactions %}
+            <tr>
+              <td class="text-xs text-muted">{{ t.date[5:] }}</td>
+              <td class="text-sm">{{ t.description }}</td>
+              <td><span class="badge badge-primary text-xs">{{ t.category }}</span></td>
+              <td style="text-align:right; font-weight:700; color:{% if t.type=='credit' %}var(--accent){% else %}var(--danger){% endif %}">
+                {% if t.type=='credit' %}+{% else %}-{% endif %}₹{{ "{:,.0f}".format(t.amount) }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── LOAN ELIGIBILITY BAR ────────────────────────────────────────────── -->
+  <div class="card card-glow card-p fade-in">
+    <div class="flex-between mb-16">
+      <div>
+        <div class="font-head font-bold">Loan Eligibility Score</div>
+        <div class="text-xs text-muted mt-4">Based on CIBIL score {{ user.credit_score }} and income ₹{{ "{:,}".format(user.monthly_income) }}/month</div>
+      </div>
+      <div class="font-head font-black text-accent" style="font-size:36px">{{ user.loan_eligibility_pct }}%</div>
+    </div>
+    <div class="progress-bar" style="height:10px">
+      <div class="progress-fill" data-width="{{ user.loan_eligibility_pct }}"></div>
+    </div>
+    <div class="flex-between mt-8">
+      <span class="text-xs text-muted">Poor (0%)</span>
+      <span class="text-xs text-accent font-bold">{{ user.loan_eligibility_pct }}% — Excellent Range</span>
+      <span class="text-xs text-muted">Perfect (100%)</span>
+    </div>
+    <div class="mt-16">
+      <a href="/loan" class="btn btn-primary btn-sm">Run Full ML Prediction →</a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const monthlyData = {{ monthly_json | safe }};
+const allocData   = {{ portfolio_alloc_json | safe }};
+
+// ─── Monthly Area Chart ───────────────────────────────────────────────────────
+const mCtx = document.getElementById('monthlyChart').getContext('2d');
+new Chart(mCtx, {
+  type: 'line',
+  data: {
+    labels: monthlyData.map(d => d.month),
+    datasets: [
+      { label:'Income',   data: monthlyData.map(d=>d.income),   borderColor:'#00FF94', backgroundColor:'rgba(0,255,148,0.08)', fill:true, tension:0.4, borderWidth:2, pointRadius:3 },
+      { label:'Expenses', data: monthlyData.map(d=>d.expenses), borderColor:'#FF4757', backgroundColor:'rgba(255,71,87,0.08)',  fill:true, tension:0.4, borderWidth:2, pointRadius:3 },
+      { label:'Savings',  data: monthlyData.map(d=>d.savings),  borderColor:'#00D4FF', backgroundColor:'rgba(0,212,255,0.08)', fill:true, tension:0.4, borderWidth:2, pointRadius:3 },
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ display:false } },
+    scales:{
+      x:{ grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ color:'#5A7A9A', font:{size:11} } },
+      y:{ grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ color:'#5A7A9A', font:{size:11}, callback:v=>'₹'+(v/1000)+'k' } }
+    }
+  }
+});
+
+// ─── Portfolio Doughnut ───────────────────────────────────────────────────────
+const pCtx = document.getElementById('portfolioChart').getContext('2d');
+new Chart(pCtx, {
+  type: 'doughnut',
+  data: {
+    labels: allocData.map(d=>d.name),
+    datasets: [{ data: allocData.map(d=>d.value), backgroundColor: allocData.map(d=>d.color), borderWidth:0, hoverOffset:6 }]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false, cutout:'68%',
+    plugins:{
+      legend:{ display:false },
+      tooltip:{ callbacks:{ label: ctx => ctx.label+': '+ctx.parsed+'%' } }
+    }
+  }
+});
+
+// ─── Animate progress bars ────────────────────────────────────────────────────
+document.querySelectorAll('.progress-fill[data-width]').forEach(el => {
+  const w = el.dataset.width;
+  el.style.width = '0%';
+  setTimeout(() => { el.style.width = w + '%'; }, 300);
+});
+</script>
+{% endblock %}

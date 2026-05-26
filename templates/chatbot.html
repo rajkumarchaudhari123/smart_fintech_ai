@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}AI Chatbot{% endblock %}
+{% block nav_chat %}active{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:40px; padding-bottom:80px">
+
+  <div class="page-header fade-in">
+    <div class="badge badge-primary mb-16">🤖 Intelligent Financial Advisor</div>
+    <h1>AI Chat Assistant</h1>
+    <p>Ask anything about investments, loans, credit scores, and personal finance</p>
+  </div>
+
+  <div class="grid-2" style="grid-template-columns:1fr 340px; align-items:start; gap:24px">
+
+    <!-- ─── CHAT WINDOW ──────────────────────────────────────────────────── -->
+    <div class="card fade-in" style="overflow:hidden">
+      <!-- Header -->
+      <div class="flex-between" style="padding:20px 24px; border-bottom:1px solid var(--border)">
+        <div class="flex-center gap-12">
+          <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--secondary),var(--primary));display:flex;align-items:center;justify-content:center;font-size:18px">🤖</div>
+          <div>
+            <div class="font-bold">SmartFund AI Assistant</div>
+            <div class="text-xs text-accent flex-center gap-6">
+              <span style="width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;animation:pulse 2s infinite"></span>
+              Online · Financial Advisor Mode
+            </div>
+          </div>
+        </div>
+        <span class="badge badge-success">AI Active</span>
+      </div>
+
+      <!-- Messages -->
+      <div class="chat-window" id="chatWindow">
+        <div class="chat-bubble chat-ai">
+          👋 Hi! I'm SmartFund AI, your personal financial advisor. I can help you with:<br><br>
+          • 🏦 Loan eligibility and EMI planning<br>
+          • 📈 Stock investment advice<br>
+          • 💰 Savings and budgeting tips<br>
+          • ⭐ Credit score improvement<br>
+          • 🎯 Retirement and tax planning<br><br>
+          What would you like to know today?
+        </div>
+      </div>
+
+      <!-- Input -->
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chatInput"
+          placeholder="Ask about loans, stocks, savings, SIP..." autocomplete="off" />
+        <button class="btn btn-primary btn-sm" id="sendBtn" onclick="sendMessage()"
+          style="padding:12px 20px; flex-shrink:0">Send ↑</button>
+      </div>
+    </div>
+
+    <!-- ─── SIDEBAR ──────────────────────────────────────────────────────── -->
+    <div style="display:flex; flex-direction:column; gap:16px">
+
+      <!-- Quick Questions -->
+      <div class="card card-p fade-in fade-in-2">
+        <div class="font-head font-bold mb-16">💬 Quick Questions</div>
+        <div style="display:flex; flex-direction:column; gap:8px">
+          {% for q in [
+            "Can I get a ₹5 lakh loan?",
+            "Which stocks should I buy?",
+            "How to improve credit score?",
+            "Is my emergency fund enough?",
+            "How much can I invest monthly?",
+            "Best SIP plan for me?",
+            "How to save tax under 80C?",
+            "Should I invest in crypto?",
+          ] %}
+          <button class="btn btn-outline btn-sm text-left" onclick="quickAsk('{{ q }}')"
+            style="justify-content:flex-start; font-size:12px; padding:10px 14px">
+            {{ q }}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Profile Summary -->
+      <div class="card card-p fade-in fade-in-3">
+        <div class="font-head font-bold mb-16">📋 Your Profile</div>
+        <div style="display:flex; flex-direction:column; gap:10px">
+          {% for label, val in [
+            ("Monthly Income","₹85,000"),
+            ("Credit Score","742 (Good)"),
+            ("Risk Tolerance","Medium"),
+            ("Loan Eligibility","82%"),
+            ("Portfolio Value","₹2.84L"),
+          ] %}
+          <div class="flex-between">
+            <span class="text-xs text-muted">{{ label }}</span>
+            <span class="text-xs font-bold text-primary">{{ val }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const chatWindow = document.getElementById('chatWindow');
+const chatInput  = document.getElementById('chatInput');
+
+function addMsg(text, isUser) {
+  const div = document.createElement('div');
+  div.className = 'chat-bubble ' + (isUser ? 'chat-user' : 'chat-ai');
+  div.textContent = text;
+  chatWindow.appendChild(div);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'chat-bubble chat-ai chat-typing';
+  div.id = 'typing';
+  div.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  chatWindow.appendChild(div);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing');
+  if (el) el.remove();
+}
+
+async function sendMessage() {
+  const msg = chatInput.value.trim();
+  if (!msg) return;
+  chatInput.value = '';
+  addMsg(msg, true);
+  showTyping();
+  document.getElementById('sendBtn').disabled = true;
+
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: msg})
+    });
+    const data = await res.json();
+    removeTyping();
+    // Simulate a slight delay for realism
+    await new Promise(r => setTimeout(r, 200));
+    addMsg(data.reply, false);
+  } catch(e) {
+    removeTyping();
+    addMsg('Sorry, there was a connection error. Please try again.', false);
+  }
+  document.getElementById('sendBtn').disabled = false;
+  chatInput.focus();
+}
+
+function quickAsk(q) {
+  chatInput.value = q;
+  sendMessage();
+}
+
+chatInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+</script>
+{% endblock %}

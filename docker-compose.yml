@@ -1,0 +1,105 @@
+version: "3.9"
+
+# ============================================================
+# SmartFund AI — Docker Compose
+# Runs full stack: Frontend + Backend + PostgreSQL + Redis
+# ============================================================
+
+services:
+  # ─── PostgreSQL Database ────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: smartfund_postgres
+    environment:
+      POSTGRES_DB: smartfund_db
+      POSTGRES_USER: smartfund
+      POSTGRES_PASSWORD: smartfund_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smartfund -d smartfund_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Redis ──────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: smartfund_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ─── FastAPI Backend ────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: smartfund_backend
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://smartfund:smartfund_dev_password@postgres:5432/smartfund_db
+      - REDIS_URL=redis://redis:6379/0
+      - DEBUG=true
+      - APP_ENV=development
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - ./backend/app/ml/saved_models:/app/app/ml/saved_models
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # ─── Next.js Frontend ───────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: smartfund_frontend
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000/api
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - backend
+    command: npm run dev
+
+  # ─── Celery Worker (background ML tasks) ────────────────────────────────────
+  celery_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: smartfund_celery
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://smartfund:smartfund_dev_password@postgres:5432/smartfund_db
+      - CELERY_BROKER_URL=redis://redis:6379/1
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - redis
+      - postgres
+    command: celery -A app.worker worker --loglevel=info --concurrency=4
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  default:
+    name: smartfund_network

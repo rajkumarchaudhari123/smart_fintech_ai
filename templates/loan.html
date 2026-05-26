@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}Loan Eligibility AI{% endblock %}
+{% block nav_loan %}active{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:40px; padding-bottom:80px">
+
+  <div class="page-header fade-in">
+    <div class="badge badge-primary mb-16">🧠 Scikit-learn Ensemble Model</div>
+    <h1>AI Loan Eligibility Checker</h1>
+    <p>Logistic Regression + Random Forest + Gradient Boosting — trained on 10,000 synthetic records</p>
+  </div>
+
+  <div class="grid-2" style="grid-template-columns:1fr 1fr; align-items:start; gap:32px">
+
+    <!-- ─── INPUT FORM ──────────────────────────────────────────────────── -->
+    <div class="card card-p fade-in fade-in-1">
+      <div class="font-head font-bold mb-4" style="font-size:20px">Your Financial Profile</div>
+      <div class="text-sm text-muted mb-24">Adjust the sliders to match your situation</div>
+
+      <form method="POST" action="/loan" id="loanForm">
+        <div style="display:flex; flex-direction:column; gap:24px">
+
+          <!-- Salary -->
+          <div class="form-group">
+            <div class="flex-between">
+              <label class="form-label">Monthly Salary</label>
+              <span class="text-sm font-bold text-primary" id="salaryVal">₹{{ form.salary if form else '85,000' }}</span>
+            </div>
+            <input type="range" class="range-input w-full" name="salary"
+              min="10000" max="500000" step="1000"
+              value="{{ form.salary if form else 85000 }}"
+              oninput="document.getElementById('salaryVal').textContent='₹'+parseInt(this.value).toLocaleString()"
+              style="background:linear-gradient(to right,var(--primary) {{ ((form.salary|int - 10000) / 490000 * 100) if form else 15 }}%,rgba(255,255,255,0.1) 0%)">
+            <input type="hidden" name="_salary_display" />
+          </div>
+
+          <!-- Expenses -->
+          <div class="form-group">
+            <div class="flex-between">
+              <label class="form-label">Monthly Expenses</label>
+              <span class="text-sm font-bold text-warning" id="expVal">₹{{ form.expenses if form else '57,500' }}</span>
+            </div>
+            <input type="range" class="range-input w-full" name="expenses"
+              min="5000" max="400000" step="1000"
+              value="{{ form.expenses if form else 57500 }}"
+              oninput="document.getElementById('expVal').textContent='₹'+parseInt(this.value).toLocaleString()"
+              style="background:linear-gradient(to right,var(--warning) 30%,rgba(255,255,255,0.1) 0%)">
+          </div>
+
+          <!-- Credit Score -->
+          <div class="form-group">
+            <div class="flex-between">
+              <label class="form-label">CIBIL Credit Score</label>
+              <span class="text-sm font-bold text-accent" id="creditVal">{{ form.credit_score if form else 742 }}</span>
+            </div>
+            <input type="range" class="range-input w-full" name="credit_score"
+              min="300" max="900" step="1"
+              value="{{ form.credit_score if form else 742 }}"
+              oninput="document.getElementById('creditVal').textContent=this.value"
+              style="background:linear-gradient(to right,var(--accent) 73%,rgba(255,255,255,0.1) 0%)">
+          </div>
+
+          <!-- Existing EMI -->
+          <div class="form-group">
+            <div class="flex-between">
+              <label class="form-label">Existing EMIs / Month</label>
+              <span class="text-sm font-bold text-danger" id="emiVal">₹{{ form.existing_emi if form else 0 }}</span>
+            </div>
+            <input type="range" class="range-input w-full" name="existing_emi"
+              min="0" max="100000" step="500"
+              value="{{ form.existing_emi if form else 0 }}"
+              oninput="document.getElementById('emiVal').textContent='₹'+parseInt(this.value).toLocaleString()"
+              style="background:linear-gradient(to right,var(--danger) 0%,rgba(255,255,255,0.1) 0%)">
+          </div>
+
+          <!-- Age -->
+          <div class="form-group">
+            <div class="flex-between">
+              <label class="form-label">Age (years)</label>
+              <span class="text-sm font-bold text-primary" id="ageVal">{{ form.age if form else 28 }}</span>
+            </div>
+            <input type="range" class="range-input w-full" name="age"
+              min="18" max="65" step="1"
+              value="{{ form.age if form else 28 }}"
+              oninput="document.getElementById('ageVal').textContent=this.value"
+              style="background:linear-gradient(to right,var(--primary) 21%,rgba(255,255,255,0.1) 0%)">
+          </div>
+
+          <!-- Employment Type -->
+          <div class="form-group">
+            <label class="form-label">Employment Type</label>
+            <select class="form-select" name="employment_type">
+              {% for val, lbl in [("salaried","Salaried Employee"),("self_employed","Self Employed"),("business","Business Owner")] %}
+              <option value="{{ val }}" {% if form and form.employment_type==val %}selected{% endif %}>{{ lbl }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full" id="submitBtn"
+            style="justify-content:center; padding:14px">
+            <span id="btnText">🔍 Run AI Prediction</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Model Info -->
+      <div class="mt-24 card card-sm" style="background:rgba(0,102,255,0.06)">
+        <div class="text-xs font-bold text-primary mb-8">MODEL ENSEMBLE</div>
+        <div style="display:flex; flex-direction:column; gap:6px">
+          {% for model, weight in [("Logistic Regression","25% weight"),("Random Forest","50% weight"),("Gradient Boosting","25% weight")] %}
+          <div class="flex-between text-sm">
+            <span class="text-muted">{{ model }}</span>
+            <span class="font-bold text-primary">{{ weight }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── RESULT PANEL ────────────────────────────────────────────────── -->
+    <div style="display:flex; flex-direction:column; gap:20px">
+
+      {% if result %}
+      <!-- Result Card -->
+      <div class="card card-glow card-p fade-in">
+        <div class="flex-center gap-16 mb-24">
+          <div style="width:72px; height:72px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:36px; background:{% if result.eligible %}rgba(0,255,148,0.12){% else %}rgba(255,71,87,0.12){% endif %}">
+            {% if result.eligible %}✅{% else %}❌{% endif %}
+          </div>
+          <div>
+            <div class="result-big" style="color:{% if result.eligible %}var(--accent){% else %}var(--danger){% endif %}">
+              {% if result.eligible %}ELIGIBLE{% else %}NOT ELIGIBLE{% endif %}
+            </div>
+            <div class="text-sm text-muted mt-4">{{ result.reason }}</div>
+          </div>
+        </div>
+
+        <!-- Probability bar -->
+        <div class="mb-20">
+          <div class="flex-between mb-8">
+            <span class="text-sm text-muted">Approval Probability</span>
+            <span class="font-head font-black text-primary" style="font-size:22px">{{ result.probability }}%</span>
+          </div>
+          <div class="progress-bar" style="height:10px">
+            <div class="progress-fill" data-width="{{ result.probability }}"
+              style="background:linear-gradient(to right,{% if result.probability > 70 %}var(--secondary),var(--accent){% elif result.probability > 50 %}var(--warning),var(--primary){% else %}var(--danger),var(--warning){% endif %})"></div>
+          </div>
+        </div>
+
+        <!-- Risk Meter -->
+        <div class="mb-20">
+          <div class="text-sm text-muted mb-8">Risk Level: <strong style="color:{% if result.risk_level=='Low' %}var(--accent){% elif result.risk_level=='Medium' %}var(--warning){% else %}var(--danger){% endif %}">{{ result.risk_level }}</strong></div>
+          <div class="risk-meter">
+            <div class="risk-segment risk-low {% if result.risk_level=='Low' %}active{% endif %}"></div>
+            <div class="risk-segment risk-medium {% if result.risk_level=='Medium' %}active{% endif %}"></div>
+            <div class="risk-segment risk-high {% if result.risk_level=='High' %}active{% endif %}"></div>
+          </div>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div class="result-grid">
+          {% for label, val, color in [
+            ("Max Loan Amount",    "₹" ~ "{:,}".format(result.max_loan|int),        "var(--primary)"),
+            ("Suggested EMI",      "₹" ~ "{:,}".format(result.suggested_emi|int) ~ "/mo", "var(--accent)"),
+            ("Interest Rate",      result.interest_rate ~ "% p.a.",                  "var(--warning)"),
+            ("Debt-to-Income",     result.dti ~ "%",                                 result.dti < 40 and "var(--accent)" or "var(--danger)"),
+          ] %}
+          <div class="result-item">
+            <div class="result-item-val" style="color:{{ color }}">{{ val }}</div>
+            <div class="result-item-lbl">{{ label }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Model Score Breakdown -->
+      <div class="card card-p fade-in">
+        <div class="font-head font-bold mb-16">Model Score Breakdown</div>
+        {% for model, score in result.model_scores.items() %}
+        <div class="mb-12">
+          <div class="flex-between mb-6">
+            <span class="text-sm text-muted">{{ model }}</span>
+            <span class="text-sm font-bold text-primary">{{ score }}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" data-width="{{ score }}"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% else %}
+      <!-- Empty state -->
+      <div class="card card-p text-center fade-in" style="padding:64px 32px">
+        <div style="font-size:64px; margin-bottom:20px">🏦</div>
+        <div class="font-head font-bold mb-8" style="font-size:20px">Ready to Predict</div>
+        <div class="text-muted text-sm">Adjust the sliders on the left and click "Run AI Prediction" to get your personalized loan eligibility analysis.</div>
+      </div>
+
+      <!-- Factor Weights -->
+      <div class="card card-p fade-in">
+        <div class="font-head font-bold mb-16">Eligibility Factors</div>
+        {% for factor, weight, color in [
+          ("Credit Score (CIBIL)", 35, "var(--primary)"),
+          ("Debt-to-Income Ratio", 30, "var(--accent)"),
+          ("Monthly Savings",      20, "var(--warning)"),
+          ("Employment & Age",     15, "var(--secondary)"),
+        ] %}
+        <div class="mb-14">
+          <div class="flex-between mb-6">
+            <span class="text-sm text-muted">{{ factor }}</span>
+            <span class="text-sm font-bold" style="color:{{ color }}">{{ weight }}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" data-width="{{ weight }}" style="background:{{ color }}"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('loanForm').addEventListener('submit', () => {
+  document.getElementById('btnText').textContent = '⏳ Analyzing with ML Model...';
+  document.getElementById('submitBtn').disabled = true;
+});
+
+// Animate ranges on init
+document.querySelectorAll('.range-input').forEach(input => {
+  const update = () => {
+    const min = +input.min, max = +input.max, val = +input.value;
+    const pct = ((val - min) / (max - min) * 100).toFixed(1);
+    const colors = { salary:'var(--primary)', expenses:'var(--warning)', credit_score:'var(--accent)', existing_emi:'var(--danger)', age:'var(--primary)' };
+    const c = colors[input.name] || 'var(--primary)';
+    input.style.background = `linear-gradient(to right,${c} ${pct}%,rgba(255,255,255,0.1) 0%)`;
+  };
+  input.addEventListener('input', update);
+});
+
+// Progress fill animation
+document.querySelectorAll('.progress-fill[data-width]').forEach(el => {
+  const w = el.dataset.width;
+  el.style.width = '0%';
+  setTimeout(() => { el.style.width = w + '%'; }, 400);
+});
+</script>
+{% endblock %}

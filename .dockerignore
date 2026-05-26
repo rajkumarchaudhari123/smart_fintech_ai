@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+venv/
+.envrc
+.git
+.gitignore
+Dockerfile
+.dockerignore
+node_modules/
+coverage/
+instance/
+.pytest_cache/
+.idea/
+.vscode/

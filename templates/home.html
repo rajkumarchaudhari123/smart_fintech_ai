@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}SmartFund AI{% endblock %}
+{% block nav_home %}active{% endblock %}
+
+{% block content %}
+<!-- ─── HERO ──────────────────────────────────────────────────────────────── -->
+<section>
+  <div class="hero fade-in">
+    <div class="hero-pill">
+      <span class="hero-pill-dot"></span>
+      Powered by Scikit-learn · PyTorch · TensorFlow
+    </div>
+    <h1>
+      Your <span class="gradient-text">AI-Powered</span><br>Financial Advisor
+    </h1>
+    <p>SmartFund AI combines machine learning and real-time analysis to deliver personalized loan eligibility, stock picks, and financial insights — all in one premium platform.</p>
+    <div class="hero-cta">
+      <a href="/dashboard" class="btn btn-primary btn-lg">Launch Dashboard →</a>
+      <a href="/loan"      class="btn btn-outline btn-lg">Try Loan AI</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-val" data-count="12847">0</div>
+        <div class="hero-stat-lbl">Active Users</div>
+      </div>
+      <div>
+        <div class="hero-stat-val" data-prefix="₹" data-count="284">0</div>
+        <div class="hero-stat-lbl">Cr Assets Managed</div>
+      </div>
+      <div>
+        <div class="hero-stat-val" data-count="94" data-suffix="%">0</div>
+        <div class="hero-stat-lbl">Prediction Accuracy</div>
+      </div>
+      <div>
+        <div class="hero-stat-val" data-count="82" data-suffix="ms">0</div>
+        <div class="hero-stat-lbl">Avg Response Time</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FEATURES ──────────────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="section-header text-center fade-in">
+      <h2>Everything you need to <span class="gradient-text">grow wealth</span></h2>
+      <p>One AI platform for all your financial intelligence needs</p>
+    </div>
+    <div class="grid-3" style="gap:20px">
+      {% set features = [
+        ("🏦", "Loan Eligibility AI",     "ML ensemble (LR + RF + GBM) predicts your loan approval probability in seconds.",          "/loan"),
+        ("📈", "Stock Intelligence",       "Personalized AI stock picks based on your risk profile, income, and investment goals.",    "/stocks"),
+        ("🛡️", "Risk Analysis",            "PyTorch neural network scores your portfolio risk and suggests rebalancing strategies.",    "/portfolio"),
+        ("💡", "Financial Insights",       "Smart, data-driven insights generated from your spending patterns and savings rate.",       "/insights"),
+        ("🤖", "AI Chat Advisor",          "Conversational AI trained on financial scenarios to answer your money questions 24/7.",    "/chatbot"),
+        ("📊", "Portfolio Analytics",      "Interactive charts for allocation, SIP planning, savings growth, and diversification.",   "/portfolio"),
+      ] %}
+      {% for icon, title, desc, link in features %}
+      <a href="{{ link }}" class="card feature-card fade-in fade-in-{{ loop.index }}">
+        <div class="feature-icon">{{ icon }}</div>
+        <h3>{{ title }}</h3>
+        <p>{{ desc }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ─── LIVE DEMO STRIP ───────────────────────────────────────────────────── -->
+<section class="section" style="padding:40px 0">
+  <div class="container">
+    <div class="card card-glow card-p fade-in">
+      <div class="flex-between flex-wrap gap-20">
+        <div>
+          <div class="text-xs text-muted font-bold mb-4" style="letter-spacing:1px">LIVE DEMO METRICS</div>
+          <div style="display:flex; gap:40px; flex-wrap:wrap">
+            {% for label, val, color in [
+              ("NIFTY 50",  "24,318 ▲0.78%", "var(--accent)"),
+              ("SENSEX",    "79,847 ▲0.82%", "var(--accent)"),
+              ("BANK NIFTY","52,341 ▼0.31%", "var(--danger)"),
+              ("Market Mood","Bullish 🟢",    "var(--accent)"),
+            ] %}
+            <div>
+              <div class="text-xs text-muted mb-4">{{ label }}</div>
+              <div class="font-head font-bold" style="color:{{ color }}; font-size:15px">{{ val }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <a href="/dashboard" class="btn btn-primary">View Full Dashboard →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── HOW IT WORKS ──────────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="section-header text-center fade-in">
+      <h2>Powered by <span class="gradient-text">Real ML Models</span></h2>
+      <p>Production-grade machine learning, not just a pretty UI</p>
+    </div>
+    <div class="grid-3" style="gap:20px">
+      {% for step, title, desc, tag in [
+        ("01", "Scikit-learn Ensemble",  "Logistic Regression + Random Forest + Gradient Boosting trained on 10,000 synthetic financial records for loan prediction.", "sklearn"),
+        ("02", "PyTorch Neural Network", "3-layer feedforward net with BatchNorm and Dropout for portfolio risk scoring. Dual output: risk score + risk class.", "pytorch"),
+        ("03", "TensorFlow LSTM",        "Bidirectional LSTM with attention mechanism for investment signal prediction on 60-day price sequences.", "tensorflow"),
+      ] %}
+      <div class="card card-p fade-in fade-in-{{ loop.index }}">
+        <div style="font-size:40px; font-weight:900; color:var(--border); font-family:var(--font-head); margin-bottom:16px">{{ step }}</div>
+        <div class="badge badge-primary mb-8">{{ tag }}</div>
+        <h3 class="font-head" style="font-size:18px; margin:12px 0 10px">{{ title }}</h3>
+        <p class="text-sm text-muted" style="line-height:1.7">{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ──────────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="section-header text-center fade-in">
+      <h2>Trusted by <span class="gradient-text">12,847 users</span></h2>
+    </div>
+    <div class="grid-3" style="gap:20px">
+      {% for name, role, text, init in [
+        ("Priya Sharma",  "Software Engineer",  "SmartFund helped me understand my loan eligibility clearly. The AI prediction was remarkably accurate!", "PS"),
+        ("Rahul Verma",   "Entrepreneur",       "The stock recommendations are spot on. Up 24% YTD following the AI's advice on TCS and Infosys.", "RV"),
+        ("Anita Patel",   "Doctor, Pune",       "Finally a financial app that gives real, personalized advice. The chatbot answered all my SIP questions.", "AP"),
+      ] %}
+      <div class="card testimonial fade-in fade-in-{{ loop.index }}">
+        <p class="testimonial-text">"{{ text }}"</p>
+        <div class="flex-center gap-12">
+          <div class="testimonial-avatar">{{ init }}</div>
+          <div>
+            <div class="font-bold text-sm">{{ name }}</div>
+            <div class="text-xs text-muted">{{ role }}</div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA ───────────────────────────────────────────────────────────────── -->
+<section class="section" style="padding-bottom:100px">
+  <div class="container">
+    <div class="card card-glow text-center fade-in" style="padding:64px 40px">
+      <h2 class="font-head" style="font-size:40px; font-weight:800; margin-bottom:16px">
+        Start your financial journey <span class="gradient-text">today</span>
+      </h2>
+      <p class="text-muted mb-32">Join thousands of Indians making smarter financial decisions with AI</p>
+      <a href="/dashboard" class="btn btn-primary btn-lg">Launch SmartFund AI →</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ─── ANIMATED COUNTERS ────────────────────────────────────────────────────────
+document.querySelectorAll('[data-count]').forEach(el => {
+  const target = +el.dataset.count;
+  const prefix = el.dataset.prefix || '';
+  const suffix = el.dataset.suffix || '';
+  let start = null;
+  const duration = 2000;
+  const obs = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    obs.disconnect();
+    const step = ts => {
+      if (!start) start = ts;
+      const p = Math.min((ts - start) / duration, 1);
+      const val = Math.floor(p * target);
+      el.textContent = prefix + val.toLocaleString() + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, { threshold: 0.3 });
+  obs.observe(el);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}Portfolio Analytics{% endblock %}
+{% block nav_portfolio %}active{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:40px; padding-bottom:80px">
+
+  <div class="page-header fade-in">
+    <div class="badge badge-primary mb-16">📊 Portfolio Intelligence</div>
+    <h1>Portfolio Analytics</h1>
+    <p>Allocation analysis, SIP planning, savings growth forecast, and risk profiling</p>
+  </div>
+
+  <!-- ─── TOP STATS ────────────────────────────────────────────────────────── -->
+  <div class="grid-4 mb-24">
+    {% for icon, label, val, color, badge, btype in [
+      ("💼","Total Value",    "₹" ~ "{:,}".format(portfolio.total_value),    "var(--primary)", "+18.7% YTD","success"),
+      ("💰","Invested",       "₹" ~ "{:,}".format(portfolio.invested),       "var(--text)",    "Cost Basis", "primary"),
+      ("📈","Total Returns",  "₹" ~ "{:,}".format(portfolio.returns),        "var(--accent)",  "Unrealized", "success"),
+      ("🎯","Return Rate",    portfolio.returns_pct ~ "% p.a.",               "var(--accent)",  "Annualized", "success"),
+    ] %}
+    <div class="card stat-card fade-in fade-in-{{ loop.index }}">
+      <div class="flex-between mb-12">
+        <span style="font-size:24px">{{ icon }}</span>
+        <span class="badge badge-{{ btype }}">{{ badge }}</span>
+      </div>
+      <div class="stat-val" style="color:{{ color }}; font-size:24px">{{ val }}</div>
+      <div class="stat-lbl">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ─── ALLOCATION + SAVINGS GROWTH ─────────────────────────────────────── -->
+  <div class="grid-2 mb-24" style="grid-template-columns:1fr 1.6fr">
+
+    <!-- Pie Chart -->
+    <div class="card card-p fade-in">
+      <div class="font-head font-bold mb-4">Asset Allocation</div>
+      <div class="text-xs text-muted mb-20">₹{{ "{:,}".format(portfolio.total_value) }} total portfolio</div>
+      <div style="height:220px">
+        <canvas id="allocChart"></canvas>
+      </div>
+      <div style="margin-top:20px; display:flex; flex-direction:column; gap:10px">
+        {% for item in portfolio.allocation %}
+        <div class="flex-between">
+          <div class="flex-center gap-10">
+            <span style="width:12px;height:12px;border-radius:50%;background:{{ item.color }};flex-shrink:0;display:inline-block"></span>
+            <span class="text-sm text-muted">{{ item.name }}</span>
+          </div>
+          <div class="flex gap-16">
+            <span class="text-sm font-bold">{{ item.value }}%</span>
+            <span class="text-sm text-muted">₹{{ "{:,}".format(item.amount) }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Savings Growth Line Chart -->
+    <div class="card card-p fade-in fade-in-2">
+      <div class="font-head font-bold mb-4">Savings Growth (12 Months)</div>
+      <div class="text-xs text-muted mb-20">Cumulative savings trajectory</div>
+      <div style="height:220px">
+        <canvas id="savingsChart"></canvas>
+      </div>
+      <div class="card card-sm mt-20" style="background:rgba(0,255,148,0.05)">
+        <div class="flex-between">
+          <div>
+            <div class="text-xs font-bold text-accent mb-4">PROJECTED 12-MONTH SAVING</div>
+            <div class="font-head font-black text-accent" style="font-size:24px">₹3.3 Lakhs</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-muted mb-4">Monthly Average</div>
+            <div class="font-head font-bold text-primary" style="font-size:18px">₹27,500</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── RISK ANALYSIS ────────────────────────────────────────────────────── -->
+  <div class="card card-p mb-24 fade-in">
+    <div class="font-head font-bold mb-20" style="font-size:20px">🛡️ Risk Analysis (PyTorch Model Output)</div>
+    <div class="grid-3">
+      <div>
+        <div class="text-xs text-muted mb-8">Overall Portfolio Risk</div>
+        <div class="font-head font-black" style="font-size:40px; color:var(--warning)">Medium</div>
+        <div class="risk-meter mt-12">
+          <div class="risk-segment risk-low"    style="opacity:0.5"></div>
+          <div class="risk-segment risk-medium active"></div>
+          <div class="risk-segment risk-high"   style="opacity:0.3"></div>
+        </div>
+        <div class="text-xs text-muted mt-8">Risk Score: 48.3 / 100</div>
+      </div>
+      <div class="col-span-2">
+        <div class="grid-2" style="gap:16px">
+          {% for label, val, desc, color in [
+            ("Volatility Index",    "18.4%",  "Annualized portfolio volatility",    "var(--warning)"),
+            ("Sharpe Ratio",        "1.42",   "Risk-adjusted return (>1 is good)",  "var(--accent)"),
+            ("Max Drawdown",        "-12.3%", "Worst-case loss scenario",           "var(--danger)"),
+            ("Beta",                "0.87",   "Correlation with Nifty 50",          "var(--primary)"),
+          ] %}
+          <div class="result-item">
+            <div class="result-item-val" style="color:{{ color }}">{{ val }}</div>
+            <div class="result-item-lbl">{{ label }}</div>
+            <div style="font-size:10px; color:var(--muted); margin-top:4px">{{ desc }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="card card-sm mt-16" style="background:rgba(0,102,255,0.05)">
+          <div class="text-xs font-bold text-primary mb-6">PYTORCH MODEL RECOMMENDATION</div>
+          <p class="text-sm text-muted" style="line-height:1.6">Increase bond allocation from 18% to 25% and reduce crypto from 8% to 4% to lower portfolio risk score from 48 to ~38 (Low-Medium boundary) while targeting 15%+ annual returns.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SIP PLANS ─────────────────────────────────────────────────────────── -->
+  <div class="card card-p fade-in">
+    <div class="flex-between mb-24">
+      <div>
+        <div class="font-head font-bold" style="font-size:20px">💡 Suggested SIP Plans</div>
+        <div class="text-sm text-muted mt-4">Total suggested monthly SIP: ₹15,000</div>
+      </div>
+      <span class="badge badge-success">AI Curated</span>
+    </div>
+    {% for plan in portfolio.sip_plans %}
+    <div class="sip-row">
+      <div>
+        <div class="font-bold text-sm">{{ plan.name }}</div>
+        <div class="text-xs text-muted mt-2">{{ plan.duration }} · {{ plan.expected_return }}</div>
+      </div>
+      <div class="text-right">
+        <div class="font-head font-bold text-primary" style="font-size:18px">₹{{ "{:,}".format(plan.monthly) }}/mo</div>
+        <div class="text-xs text-accent mt-2">{{ plan.expected_return }}</div>
+      </div>
+    </div>
+    {% endfor %}
+    <div class="mt-20">
+      <a href="/stocks" class="btn btn-primary btn-sm">View Stock Recommendations →</a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const allocData   = {{ alloc_json | safe }};
+const savingsData = {{ savings_json | safe }};
+
+// Allocation doughnut
+new Chart(document.getElementById('allocChart').getContext('2d'), {
+  type: 'doughnut',
+  data: {
+    labels: allocData.map(d=>d.name),
+    datasets:[{ data:allocData.map(d=>d.value), backgroundColor:allocData.map(d=>d.color), borderWidth:0, hoverOffset:8 }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false, cutout:'65%',
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:ctx=>ctx.label+': '+ctx.parsed+'%' } } }
+  }
+});
+
+// Savings growth
+new Chart(document.getElementById('savingsChart').getContext('2d'), {
+  type: 'line',
+  data: {
+    labels: savingsData.map(d=>d.month),
+    datasets:[{
+      label:'Savings', data:savingsData.map(d=>d.savings),
+      borderColor:'#00FF94', backgroundColor:'rgba(0,255,148,0.08)',
+      fill:true, tension:0.4, borderWidth:2, pointRadius:3, pointBackgroundColor:'#00FF94'
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false} },
+    scales:{
+      x:{ grid:{color:'rgba(255,255,255,0.04)'}, ticks:{color:'#5A7A9A',font:{size:10}} },
+      y:{ grid:{color:'rgba(255,255,255,0.04)'}, ticks:{color:'#5A7A9A',font:{size:10},callback:v=>'₹'+(v/100000).toFixed(1)+'L'} }
+    }
+  }
+});
+</script>
+{% endblock %}

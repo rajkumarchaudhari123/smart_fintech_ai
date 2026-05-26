@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SmartFund AI{% endblock %} — AI-Powered Finance</title>
+  <meta name="description" content="SmartFund AI: ML-powered loan eligibility, stock recommendations, and financial insights." />
+  <link rel="stylesheet" href="/static/css/main.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- ─── NAV ──────────────────────────────────────────────────────────────── -->
+<nav class="nav">
+  <a href="/" class="nav-logo">
+    <div class="nav-logo-icon">SF</div>
+    SmartFund AI
+  </a>
+  <div class="nav-links">
+    <a href="/"          class="nav-link {% block nav_home %}{% endblock %}">Home</a>
+    <a href="/dashboard" class="nav-link {% block nav_dash %}{% endblock %}">Dashboard</a>
+    <a href="/loan"      class="nav-link {% block nav_loan %}{% endblock %}">Loan AI</a>
+    <a href="/stocks"    class="nav-link {% block nav_stocks %}{% endblock %}">Stocks</a>
+    <a href="/insights"  class="nav-link {% block nav_insights %}{% endblock %}">Insights</a>
+    <a href="/portfolio" class="nav-link {% block nav_portfolio %}{% endblock %}">Portfolio</a>
+    <a href="/chatbot"   class="nav-link {% block nav_chat %}{% endblock %}">AI Chat</a>
+    <a href="/admin"     class="nav-link {% block nav_admin %}{% endblock %}">
+      Admin <span class="nav-badge">LIVE</span>
+    </a>
+  </div>
+  <a href="/dashboard" class="btn btn-primary btn-sm">Open Dashboard →</a>
+</nav>
+
+<!-- ─── MAIN CONTENT ──────────────────────────────────────────────────────── -->
+{% block content %}{% endblock %}
+
+<!-- ─── FOOTER ────────────────────────────────────────────────────────────── -->
+<footer>
+  <p><strong>SmartFund AI</strong> · Built with FastAPI + Scikit-learn + PyTorch + TensorFlow &nbsp;|&nbsp; Demo Portfolio Project &nbsp;|&nbsp; All data is simulated</p>
+</footer>
+
+<script src="/static/js/main.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

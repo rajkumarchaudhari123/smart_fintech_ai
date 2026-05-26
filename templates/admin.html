@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+{% block nav_admin %}active{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:40px; padding-bottom:80px">
+
+  <div class="page-header fade-in">
+    <div class="flex-center gap-12 mb-16">
+      <div class="badge badge-admin">⚙️ ADMIN ACCESS</div>
+      <div class="badge badge-success">● All Systems Operational</div>
+    </div>
+    <h1>Platform Analytics</h1>
+    <p>Real-time overview of SmartFund AI platform performance · All data is demo simulation</p>
+  </div>
+
+  <!-- ─── TOP KPIs ─────────────────────────────────────────────────────────── -->
+  <div class="grid-3 mb-24">
+    {% for icon, label, val, color, change, btype in [
+      ("👥","Total Users",      "{:,}".format(stats.total_users),          "var(--primary)", "+12.4% MoM","success"),
+      ("✅","Approved Loans",   "{:,}".format(stats.approved_loans),       "var(--accent)",  "67.2% approval","success"),
+      ("🤖","AI Queries Today", "{:,}".format(stats.ai_queries_today),     "var(--primary)", "Live count","primary"),
+      ("📊","Total Loan Apps",  "{:,}".format(stats.total_loan_apps),      "var(--warning)", "All time","warning"),
+      ("⭐","Avg Credit Score", str(stats.avg_credit_score),               "#A855F7",        "Platform avg","primary"),
+      ("💰","Monthly Revenue",  "₹" ~ "{:,.0f}".format(stats.revenue_monthly/100000) ~ "L", "var(--accent)", "+18.7% YoY","success"),
+    ] %}
+    <div class="card stat-card fade-in fade-in-{{ loop.index }}">
+      <div class="flex-between mb-12">
+        <span class="stat-icon">{{ icon }}</span>
+        <span class="badge badge-{{ btype }}">{{ change }}</span>
+      </div>
+      <div class="stat-val" style="color:{{ color }}; font-size:26px">{{ val }}</div>
+      <div class="stat-lbl">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ─── REVENUE + LOAN DIST ──────────────────────────────────────────────── -->
+  <div class="grid-2 mb-24" style="grid-template-columns:2fr 1fr">
+
+    <!-- Revenue Bar Chart -->
+    <div class="card card-p fade-in">
+      <div class="flex-between mb-24">
+        <div>
+          <div class="font-head font-bold">Revenue & User Growth</div>
+          <div class="text-xs text-muted mt-4">Last 5 months</div>
+        </div>
+        <div class="flex gap-12 text-xs">
+          <span style="color:var(--primary)">● Revenue</span>
+          <span style="color:var(--accent)">● Users</span>
+        </div>
+      </div>
+      <div style="height:240px">
+        <canvas id="revenueChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Loan Status Donut -->
+    <div class="card card-p fade-in fade-in-2">
+      <div class="font-head font-bold mb-4">Loan Status</div>
+      <div class="text-xs text-muted mb-20">All-time distribution</div>
+      <div style="height:180px">
+        <canvas id="loanChart"></canvas>
+      </div>
+      <div style="margin-top:20px; display:flex; flex-direction:column; gap:10px">
+        {% for item in stats.loan_status_dist %}
+        <div class="flex-between">
+          <div class="flex-center gap-8">
+            <span style="width:10px;height:10px;border-radius:50%;background:{{ item.color }};display:inline-block"></span>
+            <span class="text-xs text-muted">{{ item.status }}</span>
+          </div>
+          <div class="flex gap-12">
+            <span class="text-xs font-bold">{{ item.count }}</span>
+            <span class="text-xs text-muted">{{ "{:.1f}".format(item.count / stats.total_loan_apps * 100) }}%</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── MODEL PERFORMANCE ─────────────────────────────────────────────────── -->
+  <div class="card card-p mb-24 fade-in">
+    <div class="font-head font-bold mb-20" style="font-size:20px">🧠 ML Model Performance</div>
+    <div class="grid-3">
+      {% for name, auc, acc, framework, color in [
+        ("Loan Eligibility Model", "0.912", "89.4%", "Scikit-learn Ensemble", "var(--primary)"),
+        ("Risk Scorer",            "0.881", "86.1%", "PyTorch Neural Net",    "var(--warning)"),
+        ("Investment Signal",      "0.733", "72.8%", "TensorFlow BiLSTM",     "var(--accent)"),
+      ] %}
+      <div class="card card-sm">
+        <div class="text-xs font-bold mb-8" style="color:{{ color }}">{{ framework }}</div>
+        <div class="font-head font-bold mb-16" style="font-size:15px">{{ name }}</div>
+        <div class="mb-12">
+          <div class="flex-between mb-4">
+            <span class="text-xs text-muted">ROC-AUC Score</span>
+            <span class="text-xs font-bold" style="color:{{ color }}">{{ auc }}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" data-width="{{ (auc|float * 100)|int }}" style="background:{{ color }}"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex-between mb-4">
+            <span class="text-xs text-muted">Accuracy</span>
+            <span class="text-xs font-bold" style="color:{{ color }}">{{ acc }}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" data-width="{{ acc.replace('%','') }}" style="background:{{ color }}; opacity:0.7"></div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ─── SYSTEM STATUS ─────────────────────────────────────────────────────── -->
+  <div class="card card-p fade-in">
+    <div class="font-head font-bold mb-20" style="font-size:20px">⚙️ System Status</div>
+    <div class="grid-4">
+      {% for service, status, latency in [
+        ("FastAPI Server",       "Operational", "12ms"),
+        ("Loan ML Model",        "Loaded",      "45ms"),
+        ("PyTorch Risk Model",   "Loaded",      "38ms"),
+        ("TF Investment Model",  "Loaded",      "72ms"),
+        ("Data Generator",       "Active",      "<1ms"),
+        ("Static Assets",        "Cached",      "2ms"),
+        ("API Endpoints",        "All OK",      "—"),
+        ("Template Engine",      "Jinja2 OK",   "8ms"),
+      ] %}
+      <div class="result-item">
+        <div class="flex-center gap-6 mb-4">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;animation:pulse 2s infinite"></span>
+          <span class="text-xs font-bold text-accent">{{ status }}</span>
+        </div>
+        <div class="text-xs text-muted">{{ service }}</div>
+        <div class="text-xs text-primary mt-2">{{ latency }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const revenueData = {{ revenue_json | safe }};
+const loanData    = {{ loan_dist_json | safe }};
+
+// Revenue bar chart
+new Chart(document.getElementById('revenueChart').getContext('2d'), {
+  type: 'bar',
+  data: {
+    labels: revenueData.map(d=>d.month),
+    datasets:[
+      { label:'Revenue', data:revenueData.map(d=>d.revenue), backgroundColor:'rgba(0,102,255,0.7)', borderRadius:8, borderSkipped:false, yAxisID:'y' },
+      { label:'Users',   data:revenueData.map(d=>d.users),   type:'line', borderColor:'#00FF94', backgroundColor:'rgba(0,255,148,0.05)', fill:true, tension:0.4, borderWidth:2, pointRadius:4, yAxisID:'y2' },
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false} },
+    scales:{
+      x:{ grid:{color:'rgba(255,255,255,0.04)'}, ticks:{color:'#5A7A9A',font:{size:11}} },
+      y:{ grid:{color:'rgba(255,255,255,0.04)'}, ticks:{color:'#5A7A9A',font:{size:11},callback:v=>'₹'+(v/100000).toFixed(0)+'L'}, position:'left' },
+      y2:{ display:false, position:'right' }
+    }
+  }
+});
+
+// Loan doughnut
+new Chart(document.getElementById('loanChart').getContext('2d'), {
+  type: 'doughnut',
+  data: {
+    labels: loanData.map(d=>d.status),
+    datasets:[{ data:loanData.map(d=>d.count), backgroundColor:loanData.map(d=>d.color), borderWidth:0, hoverOffset:6 }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false, cutout:'65%',
+    plugins:{ legend:{display:false} }
+  }
+});
+
+// Progress fill animation
+document.querySelectorAll('.progress-fill[data-width]').forEach(el => {
+  const w = el.dataset.width;
+  el.style.width = '0%';
+  setTimeout(() => { el.style.width = Math.min(+w,100)+'%'; }, 300);
+});
+</script>
+{% endblock %}

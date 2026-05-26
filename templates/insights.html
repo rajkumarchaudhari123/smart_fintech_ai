@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}AI Insights{% endblock %}
+{% block nav_insights %}active{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:40px; padding-bottom:80px">
+
+  <div class="page-header fade-in">
+    <div class="badge badge-success mb-16">🤖 AI-Generated · Refreshed Daily</div>
+    <h1>Financial Insights</h1>
+    <p>Smart, personalized observations generated from your spending patterns and financial profile</p>
+  </div>
+
+  <!-- ─── HEALTH SCORE ─────────────────────────────────────────────────────── -->
+  <div class="card card-glow card-p mb-32 fade-in">
+    <div class="flex-between flex-wrap gap-20">
+      <div>
+        <div class="text-xs text-muted font-bold mb-8" style="letter-spacing:1px">FINANCIAL HEALTH SCORE</div>
+        <div class="font-head font-black" style="font-size:56px; color:var(--accent)">74<span style="font-size:28px; color:var(--muted)">/100</span></div>
+        <div class="text-muted mt-4">Good — 3 areas need attention</div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:20px">
+        {% for label, val, color in [
+          ("Savings Rate","32%","var(--accent)"),
+          ("Credit Health","Good","var(--primary)"),
+          ("Emergency Fund","Low 🔴","var(--danger)"),
+          ("Debt Ratio","32%","var(--accent)"),
+          ("Investment Div.","Moderate","var(--warning)"),
+          ("Loan Outlook","82% ✅","var(--accent)"),
+        ] %}
+        <div class="result-item">
+          <div class="result-item-val" style="color:{{ color }}; font-size:16px">{{ val }}</div>
+          <div class="result-item-lbl">{{ label }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── INSIGHTS GRID ────────────────────────────────────────────────────── -->
+  <div class="grid-2 mb-32">
+    {% for ins in insights %}
+    <div class="card insight-card fade-in fade-in-{{ loop.index }}">
+      <span class="insight-icon" style="font-size:32px">{{ ins.icon }}</span>
+      <div>
+        <div class="flex-center gap-8 mb-8">
+          <div class="insight-title" style="font-size:15px">{{ ins.title }}</div>
+          <span class="badge {% if ins.type=='success' %}badge-success{% elif ins.type=='danger' %}badge-danger{% elif ins.type=='warning' %}badge-warning{% else %}badge-primary{% endif %}">
+            {{ ins.type }}
+          </span>
+        </div>
+        <div class="insight-text" style="font-size:14px">{{ ins.text }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ─── SPENDING BREAKDOWN ────────────────────────────────────────────────── -->
+  <div class="grid-2 mb-32" style="grid-template-columns:1fr 1fr">
+    <div class="card card-p fade-in">
+      <div class="font-head font-bold mb-20">Spending Breakdown</div>
+      <canvas id="spendingChart" style="max-height:220px"></canvas>
+    </div>
+
+    <div class="card card-p fade-in fade-in-2">
+      <div class="font-head font-bold mb-20">50/30/20 Budget Analysis</div>
+      {% for label, current, target, color in [
+        ("Needs (50% target)",  67.6, 50, "var(--danger)"),
+        ("Wants (30% target)",  18.2, 30, "var(--accent)"),
+        ("Savings (20% target)",32.3, 20, "var(--accent)"),
+      ] %}
+      <div class="mb-20">
+        <div class="flex-between mb-6">
+          <span class="text-sm text-muted">{{ label }}</span>
+          <div class="flex gap-12">
+            <span class="text-xs text-muted">Target: {{ target }}%</span>
+            <span class="text-sm font-bold" style="color:{{ color }}">{{ current }}%</span>
+          </div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" data-width="{{ [current, 100]|min }}" style="background:{{ color }}; opacity:0.85"></div>
+        </div>
+      </div>
+      {% endfor %}
+
+      <div class="card card-sm mt-20" style="background:rgba(0,102,255,0.06)">
+        <div class="text-xs font-bold text-primary mb-8">AI RECOMMENDATION</div>
+        <p class="text-sm text-muted" style="line-height:1.7">
+          Reduce discretionary spending by ₹8,000/month to hit the 50/30/20 target.
+          Redirecting this to a liquid fund will build your emergency corpus in 18 months.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── NEXT STEPS ────────────────────────────────────────────────────────── -->
+  <div class="card card-p fade-in">
+    <div class="font-head font-bold mb-20" style="font-size:20px">🎯 Your Action Plan</div>
+    <div class="grid-3">
+      {% for priority, title, action, btn_label, btn_href, color in [
+        ("Priority 1","Build Emergency Fund","Set up auto-transfer of ₹15,000/month to a separate liquid savings account. Target: ₹3.45 lakhs in 23 months.","Start SIP","/portfolio","var(--danger)"),
+        ("Priority 2","Improve Credit Score","Pay all EMIs 3 days before due date. Set credit utilization alert at 28%. Avoid new credit applications for 6 months.","View Score","/dashboard","var(--warning)"),
+        ("Priority 3","Start Equity SIP","Begin ₹10,000/month SIP in Nifty 50 index fund. In 5 years at 12% CAGR, this grows to ₹8.1 lakhs.","Start Investing","/stocks","var(--accent)"),
+      ] %}
+      <div class="card card-sm" style="border-color:{{ color }}33">
+        <div class="text-xs font-bold mb-8" style="color:{{ color }}">{{ priority }}</div>
+        <div class="font-head font-bold mb-8" style="font-size:15px">{{ title }}</div>
+        <p class="text-sm text-muted mb-16" style="line-height:1.6">{{ action }}</p>
+        <a href="{{ btn_href }}" class="btn btn-outline btn-sm">{{ btn_label }} →</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Spending donut
+const sCtx = document.getElementById('spendingChart').getContext('2d');
+new Chart(sCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Food & Dining','Transport','Shopping','Utilities','Entertainment','Medical'],
+    datasets:[{
+      data: [18500, 8200, 12000, 6800, 5400, 6600],
+      backgroundColor:['#00D4FF','#0066FF','#00FF94','#FFB830','#FF4757','#A855F7'],
+      borderWidth: 0, hoverOffset: 8
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false, cutout:'62%',
+    plugins:{
+      legend:{ position:'right', labels:{ color:'#5A7A9A', font:{size:11}, boxWidth:12, padding:12 } },
+      tooltip:{ callbacks:{ label: ctx => ctx.label+': ₹'+ctx.parsed.toLocaleString() } }
+    }
+  }
+});
+
+document.querySelectorAll('.progress-fill[data-width]').forEach(el => {
+  const w = el.dataset.width;
+  el.style.width = '0%';
+  setTimeout(() => { el.style.width = Math.min(w,100)+'%'; }, 300);
+});
+</script>
+{% endblock %}

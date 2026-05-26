@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Stock Recommendations{% endblock %}
+{% block nav_stocks %}active{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:40px; padding-bottom:80px">
+
+  <div class="page-header fade-in">
+    <div class="badge badge-primary mb-16">📈 AI-Powered Stock Intelligence</div>
+    <h1>Stock Recommendations</h1>
+    <p>Personalized picks based on your income ₹85,000/month, savings rate 32%, and medium risk tolerance</p>
+  </div>
+
+  <!-- ─── MARKET SUMMARY ───────────────────────────────────────────────────── -->
+  <div class="card card-p mb-24 fade-in">
+    <div class="flex-between flex-wrap gap-20">
+      <div class="text-xs text-muted font-bold" style="letter-spacing:1px">SIMULATED LIVE MARKET</div>
+      <div style="display:flex; gap:40px; flex-wrap:wrap">
+        {% for idx, val, chg, up in [
+          ("NIFTY 50","24,318","+0.78%",True),
+          ("SENSEX","79,847","+0.82%",True),
+          ("BANK NIFTY","52,341","-0.31%",False),
+          ("GOLD","72,340","+0.45%",True),
+        ] %}
+        <div>
+          <div class="text-xs text-muted mb-4">{{ idx }}</div>
+          <div class="flex-center gap-8">
+            <span class="font-head font-bold" style="font-size:15px">{{ val }}</span>
+            <span class="text-xs font-bold {% if up %}text-accent{% else %}text-danger{% endif %}">{{ chg }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <span class="badge badge-success">● Markets Open</span>
+    </div>
+  </div>
+
+  <!-- ─── 30-DAY TREND CHART ───────────────────────────────────────────────── -->
+  <div class="card card-p mb-24 fade-in fade-in-2">
+    <div class="flex-between mb-24">
+      <div>
+        <div class="font-head font-bold">30-Day Price Trend</div>
+        <div class="text-xs text-muted mt-4">TCS · NVDA · HDFC simulated prices</div>
+      </div>
+      <div class="flex gap-16 text-xs">
+        <span style="color:#00D4FF">● TCS</span>
+        <span style="color:#00FF94">● NVDA</span>
+        <span style="color:#FFB830">● HDFC</span>
+      </div>
+    </div>
+    <div class="chart-wrap" style="height:240px">
+      <canvas id="trendChart"></canvas>
+    </div>
+  </div>
+
+  <!-- ─── STOCK CARDS ──────────────────────────────────────────────────────── -->
+  <div class="mb-20 fade-in fade-in-2">
+    <div class="font-head font-bold mb-4" style="font-size:22px">AI Recommendations</div>
+    <div class="text-sm text-muted">Ranked by confidence score · All analysis is simulated demo data</div>
+  </div>
+
+  <div class="grid-3 mb-24">
+    {% for s in stocks %}
+    <div class="card stock-card fade-in fade-in-{{ loop.index }}">
+      <div class="flex-between mb-12">
+        <div>
+          <div class="stock-symbol">{{ s.symbol }}</div>
+          <div class="stock-name">{{ s.name }}</div>
+        </div>
+        <span class="badge {% if s.tag=='BUY' %}badge-success{% elif s.tag=='HOLD' %}badge-warning{% else %}badge-primary{% endif %}">
+          {{ s.tag }}
+        </span>
+      </div>
+
+      <div class="flex-between mb-4">
+        <div class="stock-price">{% if s.symbol in ['NVDA','TSLA'] %}${% else %}₹{% endif %}{{ "{:,}".format(s.price) }}</div>
+        <div class="stock-change {% if s.change > 0 %}positive{% else %}negative{% endif %}">
+          {% if s.change > 0 %}▲{% else %}▼{% endif %} {{ s.change|abs }}%
+        </div>
+      </div>
+
+      <div class="flex-between mb-4">
+        <span class="text-xs text-muted">AI Confidence</span>
+        <span class="text-xs font-bold text-primary">{{ s.confidence }}%</span>
+      </div>
+      <div class="confidence-bar">
+        <div class="confidence-fill" style="width:{{ s.confidence }}%"></div>
+      </div>
+
+      <div class="flex-between mt-12">
+        <span class="badge {% if s.risk=='Low' %}badge-success{% elif s.risk=='Medium' %}badge-warning{% else %}badge-danger{% endif %}">
+          {{ s.risk }} Risk
+        </span>
+        <span class="text-xs text-muted">{{ s.sector }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ─── AI RECOMMENDATION BOX ────────────────────────────────────────────── -->
+  <div class="card card-glow card-p fade-in">
+    <div class="flex gap-16">
+      <div style="font-size:36px; flex-shrink:0">🤖</div>
+      <div>
+        <div class="text-xs font-bold text-primary mb-8" style="letter-spacing:1px">AI PORTFOLIO ADVISOR</div>
+        <div class="font-head font-bold mb-12" style="font-size:18px">Personalized Recommendation</div>
+        <p class="text-muted" style="font-size:14px; line-height:1.8">
+          Based on your <strong class="text-primary">₹27,500/month savings</strong> and <strong class="text-primary">medium risk tolerance</strong>, I recommend:
+          allocate <strong class="text-accent">₹10,000/month</strong> to TCS and Infosys SIP for stable IT-sector growth,
+          <strong class="text-accent">₹8,000/month</strong> to HDFC Bank for financial sector exposure,
+          and <strong class="text-accent">₹5,000/month</strong> to a Nifty 50 index fund for diversification.
+          Keep remaining ₹4,500 in a liquid emergency fund. Expected portfolio return: <strong class="text-accent">14–18% p.a.</strong>
+        </p>
+        <div class="flex gap-12 mt-20">
+          <a href="/portfolio" class="btn btn-primary btn-sm">View Portfolio Analysis →</a>
+          <a href="/chatbot"   class="btn btn-outline btn-sm">Ask AI Chatbot</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const trendData = {{ trend_json | safe }};
+const ctx = document.getElementById('trendChart').getContext('2d');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: trendData.map(d => 'Day '+d.day),
+    datasets: [
+      { label:'TCS',  data: trendData.map(d=>d.TCS),  borderColor:'#00D4FF', backgroundColor:'rgba(0,212,255,0.05)', fill:true, tension:0.4, borderWidth:2, pointRadius:0 },
+      { label:'NVDA', data: trendData.map(d=>d.NVDA), borderColor:'#00FF94', backgroundColor:'rgba(0,255,148,0.05)', fill:true, tension:0.4, borderWidth:2, pointRadius:0, yAxisID:'y2' },
+      { label:'HDFC', data: trendData.map(d=>d.HDFC), borderColor:'#FFB830', backgroundColor:'rgba(255,184,48,0.05)', fill:true, tension:0.4, borderWidth:2, pointRadius:0 },
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    interaction:{ mode:'index', intersect:false },
+    plugins:{ legend:{ display:false } },
+    scales:{
+      x:{ grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ color:'#5A7A9A', font:{size:10}, maxTicksLimit:10 } },
+      y:{ grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ color:'#5A7A9A', font:{size:10} }, position:'left' },
+      y2:{ display:false }
+    }
+  }
+});
+</script>
+{% endblock %}

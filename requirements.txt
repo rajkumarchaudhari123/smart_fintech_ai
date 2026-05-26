@@ -1,0 +1,21 @@
+# SmartFund AI — Python Dependencies
+# Python 3.10+
+
+# ─── Web Framework ────────────────────────────────────────────────────────────
+fastapi==0.111.0
+uvicorn[standard]==0.30.0
+jinja2==3.1.4
+python-multipart==0.0.9
+aiofiles==23.2.1
+
+# ─── ML / Data Science ───────────────────────────────────────────────────────
+scikit-learn==1.5.0
+numpy==1.26.4
+pandas==2.2.2
+
+# ─── Deep Learning (optional — install if you want full model demos) ──────────
+# torch==2.3.0
+# tensorflow==2.16.1
+
+# ─── Utilities ────────────────────────────────────────────────────────────────
+pydantic==2.7.1
